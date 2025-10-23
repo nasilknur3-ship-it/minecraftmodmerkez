@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Minecraft Mod Merkezi (Demo)</title>
+  <style>
+    :root{--bg:#0b1020;--card:#0f1726;--accent:#7dd3fc;--muted:#94a3b8}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial,Segoe UI;background:linear-gradient(120deg,#0b1020 0%,#101827 100%);color:#e6eef6;overflow:hidden}
+    .names-bg{position:fixed;inset:0;pointer-events:none;z-index:0;}
+    .names-bg span{position:absolute;opacity:0.06;font-weight:700;letter-spacing:1px;white-space:nowrap;transform:rotate(-15deg);}
+    header{position:relative;z-index:2;padding:18px 28px;display:flex;align-items:center;justify-content:space-between}
+    header h1{margin:0;font-size:1.2rem}
+    .container{position:relative;z-index:2;max-width:1100px;margin:18px auto;padding:26px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.05));border-radius:12px;padding:20px;box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+    .top{display:flex;gap:16px;align-items:center;justify-content:space-between}
+    .auth{display:flex;gap:10px;align-items:center}
+    input,button,select{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+    button.primary{background:var(--accent);color:#072133;border:none}
+    .center{margin-top:18px;display:flex;gap:18px}
+    .search-box{flex:1;padding:28px;border-radius:12px;background:rgba(255,255,255,0.03)}
+    .search-box h2{margin:0 0 10px 0}
+    .search-row{display:flex;gap:8px}
+    .search-row input{flex:1}
+    .info{width:320px;padding:18px;border-radius:10px;background:rgba(255,255,255,0.02)}
+    footer{position:fixed;left:0;right:0;bottom:0;padding:12px 24px;color:var(--muted);z-index:2;display:flex;justify-content:space-between}
+    .links a{color:var(--accent);text-decoration:none;margin-left:10px}
+    .hidden{display:none}
+    .chat{height:220px;background:rgba(0,0,0,0.12);padding:12px;border-radius:8px;overflow:auto}
+    .chat-input{display:flex;gap:8px;margin-top:8px}
+    .small{font-size:0.9rem;color:var(--muted)}
+    .role-badge{background:rgba(255,255,255,0.04);padding:6px 10px;border-radius:999px}
+  </style>
+</head>
+<body>
+  <div class="names-bg" id="namesBg"></div>
+  <header>
+    <h1>Minecraft Mod Merkezi — Demo</h1>
+    <div class="auth card" style="padding:8px 12px">
+      <div id="userArea">
+        <span class="small">Giriş yapmadınız</span>
+        <button class="primary" onclick="openAuth()">Giriş / Kayıt</button>
+      </div>
+      <div id="userInfo" class="hidden">
+        <span id="userEmail" class="small"></span>
+        <span id="userRole" class="role-badge small"></span>
+        <button onclick="logout()">Çıkış</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <div class="top">
+        <div>
+          <strong>Hemen Mod Ara / Modrinth'e Git</strong>
+          <div class="small" style="margin-top:6px;color:var(--muted)">Plus / Pro üyeleri mod arayıp doğrudan mod sayfasına yönlenebilir. Üyelikler 0 ₺.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button onclick="becomePlus()">Plus al (0₺)</button>
+          <button onclick="becomePro()">Pro al (0₺)</button>
+        </div>
+      </div>
+
+      <div class="center">
+        <section class="search-box">
+          <h2>Mod Arama & Sohbet</h2>
+          <div class="search-row">
+            <input id="modInput" placeholder="Örnek: iris shaders" />
+            <button class="primary" onclick="searchMod()">Ara</button>
+            <button onclick="gotoMods()">Modrinth /mods</button>
+          </div>
+
+          <div id="searchResult" style="margin-top:10px"></div>
+
+          <div id="chatArea" class="hidden" style="margin-top:14px">
+            <div class="chat" id="chatLog"></div>
+            <div class="chat-input">
+              <input id="chatInput" placeholder="Plus kullanıcıları buradan sohbet edebilir..." />
+              <button onclick="sendChat()">Gönder</button>
+            </div>
+          </div>
+
+          <div id="bgSetter" class="hidden" style="margin-top:12px">
+            <div class="small">Arka plan resmi ekle (Plus kullanıcıları):</div>
+            <input id="bgUrlInput" placeholder="Resim URL'si gir veya boşalt" />
+            <button onclick="setBackground()">Uygula</button>
+            <button onclick="clearBackground()">Temizle</button>
+          </div>
+        </section>
+
+        <aside class="info">
+          <h3>Hesap ve Yetkiler</h3>
+          <ul class="small">
+            <li><strong>Ücretsiz</strong>: Sadece mod arayüzünü görebilir, <a href="https://modrinth.com/mods" target="_blank">/mods</a> sayfasına gidebilir.</li>
+            <li><strong>Plus</strong>: Mod arayışında yazılan mod adı için <code>/mod/{'{slug}'}</code> formatında Modrinth bağlantısı açar, sohbet edebilir, arka plan değiştirebilir.</li>
+            <li><strong>Pro</strong>: Plus'ın tüm özellikleri + ekstra <code>https://tlauncher.org/</code> linkine erişim.</li>
+          </ul>
+
+          <div style="margin-top:12px">
+            <button onclick="openAuth()">Giriş / Kayıt</button>
+            <button onclick="openTLauncher()" id="tlauncherBtn" class="hidden">TLauncher'a Git</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div style="height:18px"></div>
+
+    <div class="card" style="padding:14px;text-align:center">
+      <div class="small">Site üstünde <strong>https://modrinth.com/</strong> bağlantısı sayfanın aşağısında yer almaktadır. Plus veya Pro olmayan kullanıcılar da <a href="https://modrinth.com/mods" target="_blank">/mods</a> sayfasına gidebilir.</div>
+    </div>
+  </main>
+
+  <footer>
+    <div>© Minecraft Mod Merkezi — Demo</div>
+    <div class="links">Doğrudan Modrinth: <a href="https://modrinth.com/" target="_blank">modrinth.com</a></div>
+  </footer>
+
+  <script>
+    // --- background floating mod names ---
+    const sampleNames = [
+      'iris','optifine','fabric','forge','jei','botania','create','thermal','mekanism','biomes o plenty','phosphor','quark','betterend','alexsmobs','immersive portals','architectury','sodium','lithium'
+    ];
+    const namesBg = document.getElementById('namesBg');
+    for(let i=0;i<28;i++){
+      const s = document.createElement('span');
+      s.textContent = sampleNames[Math.floor(Math.random()*sampleNames.length)];
+      s.style.left = Math.random()*100+'%';
+      s.style.top = Math.random()*100+'%';
+      s.style.fontSize = (12+Math.random()*48)+'px';
+      s.style.transform = 'rotate('+(-25+Math.random()*50)+'deg)';
+      s.style.animation = 'float '+(10+Math.random()*30)+'s linear infinite';
+      namesBg.appendChild(s);
+    }
+    const style = document.createElement('style');
+    style.innerHTML = '@keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-30px)}100%{transform:translateY(0)}}';
+    document.head.appendChild(style);
+
+    // --- simple auth using localStorage ---
+    function openAuth(){
+      const email = prompt('E‑posta (gmail veya hotmail kullan):');
+      if(!email) return;
+      if(!/@(gmail|hotmail)\./i.test(email)){
+        alert('Lütfen gmail veya hotmail adresi girin. Örnek: example@gmail.com');
+        return;
+      }
+      const pass = prompt('Şifre belirleyin (en az 4 karakter):');
+      if(!pass || pass.length<4){alert('Geçerli şifre girin');return}
+      const user = {email:email.toLowerCase(),password:pass,role:localStorage.getItem('role_'+email.toLowerCase())||'free'};
+      localStorage.setItem('mm_user', JSON.stringify(user));
+      renderUser();
+      alert('Kayıt/Giriş başarılı — Rol: '+user.role);
+    }
+
+    function renderUser(){
+      const u = JSON.parse(localStorage.getItem('mm_user')||'null');
+      const userArea = document.getElementById('userArea');
+      const userInfo = document.getElementById('userInfo');
+      if(!u){userArea.classList.remove('hidden');userInfo.classList.add('hidden');return}
+      document.getElementById('userEmail').textContent = u.email;
+      document.getElementById('userRole').textContent = (u.role||'free').toUpperCase();
+      userArea.classList.add('hidden');userInfo.classList.remove('hidden');
+      document.getElementById('chatArea').classList.toggle('hidden', !(u.role==='plus' || u.role==='pro'));
+      document.getElementById('bgSetter').classList.toggle('hidden', !(u.role==='plus' || u.role==='pro'));
+      document.getElementById('tlauncherBtn').classList.toggle('hidden', !(u.role==='pro'));
+    }
+
+    function logout(){localStorage.removeItem('mm_user');renderUser();}
+
+    function becomePlus(){
+      const u = JSON.parse(localStorage.getItem('mm_user')||'null');
+      if(!u){alert('Önce giriş yapmalısınız.');return}
+      localStorage.setItem('role_'+u.email,'plus');
+      u.role='plus';
+      localStorage.setItem('mm_user',JSON.stringify(u));
+      renderUser();
+      alert('Artık PLUS üyesiniz — 0₺');
+    }
+    function becomePro(){
+      const u = JSON.parse(localStorage.getItem('mm_user')||'null');
+      if(!u){alert('Önce giriş yapmalısınız.');return}
+      localStorage.setItem('role_'+u.email,'pro');
+      u.role='pro';
+      localStorage.setItem('mm_user',JSON.stringify(u));
+      renderUser();
+      alert('Artık PRO üyesiniz — 0₺');
+    }
+
+    function gotoMods(){ window.open('https://modrinth.com/mods','_blank'); }
+
+    function slugify(name){
+      return name.trim().toLowerCase().replace(/[\s_]+/g,'-').replace(/[^a-z0-9\-]/g,'').replace(/\-+/g,'-');
+    }
+
+    function searchMod(){
+      const q = document.getElementById('modInput').value.trim();
+      const user = JSON.parse(localStorage.getItem('mm_user')||'null');
+      const result = document.getElementById('searchResult');
+      result.innerHTML = '';
+      if(!q){result.textContent = 'Lütfen bir mod ismi yazın.';return}
+      if(!user || !(user.role==='plus' || user.role==='pro')){
+        result.innerHTML = 'Bu özellik sadece <strong>Plus / Pro</strong> kullanıcılar için. Yine de <a href="https://modrinth.com/mods" target="_blank">/mods</a> sayfasına gidebilirsiniz.';
+        return;
+      }
+      const slug = slugify(q);
+      const possible = 'https://modrinth.com/mod/'+slug;
+      const txt = document.createElement('div');
+      txt.innerHTML = 'Arama yapıldı: <strong>'+q+'</strong> → <a href="'+possible+'" target="_blank">'+possible+'</a>';
+      result.appendChild(txt);
+      window.open(possible,'_blank');
+    }
+
+    function sendChat(){
+      const input = document.getElementById('chatInput');
+      const value = input.value.trim();
+      if(!value) return;
+      const log = document.getElementById('chatLog');
+      const u = JSON.parse(localStorage.getItem('mm_user')||'null');
+      if(!u || !(u.role==='plus' || u.role==='pro')){alert('Sohbet sadece Plus / Pro kullanıcılar için.');return}
+      const p = document.createElement('div'); p.textContent = 'Siz: '+value; log.appendChild(p);
+      input.value=''; log.scrollTop = log.scrollHeight;
+      setTimeout(()=>{
+        const r = document.createElement('div');
+        if(/mod|shader|iris|sodium|optifine/i.test(value)){
+          const link = 'https://modrinth.com/mod/'+slugify(value);
+          r.innerHTML = 'Bot: Bu mod için hızlı link → <a href="'+link+'" target="_blank">'+link+'</a>';
+        } else {
+          r.textContent = 'Bot: Mesajınız alındı — örnek cevap (demo).';
+        }
+        log.appendChild(r); log.scrollTop = log.scrollHeight;
+      },600);
+    }
+
+    function setBackground(){
+      const url = document.getElementById('bgUrlInput').value.trim();
+      const u = JSON.parse(localStorage.getItem('mm_user')||'null');
+      if(!u || !(u.role==='plus' || u.role==='pro')){alert('Sadece Plus / Pro arka plan değiştirebilir.');return}
+      if(!url){alert('URL boş veya geçersiz');return}
+      document.body.style.background = `url(${url}) center/cover fixed, linear-gradient(120deg,#0b1020 0%,#101827 100%)`;
+      alert('Arka plan uygulandı.');
+    }
+    function clearBackground(){ document.body.style.background = 'linear-gradient(120deg,#0b1020 0%,#101827 100%)'; }
+
+    function openTLauncher(){ const u = JSON.parse(localStorage.getItem('mm_user')||'null'); if(!u || u.role!=='pro'){alert('Sadece Pro kullanıcılar TLauncher linkine erişebilir.');return} window.open('https://tlauncher.org/','_blank'); }
+
+    renderUser();
+  </script>
+</body>
+</html>
